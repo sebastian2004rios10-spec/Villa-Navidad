@@ -1,0 +1,273 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Villa</title>
+    <title>Práctica Textura multiple, icon y canvas</title> 
+<link rel="icon" type="image/png" href="./assets/tapiz2.jpg"/>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js" 
+        }
+}
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js"
+
+    import ESC01 from "./props/esfera.js"
+    import ESC02 from "./props/pinos.js"
+    import ESC03 from "./props/cabaña.js"
+    import ESC04 from "./props/moño.js"
+    import ESC05 from "./props/bastonder.js"
+    import ESC06 from "./props/bastonizq.js"
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas VISUALIZA LA SALIDA
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0xf0afab);
+
+
+ 
+
+
+
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+
+// Evento para redimensionar el canvas 
+// Sizes: Objeto donde se toman los tamaños interiores 'inner' de la ventana. 
+const sizes = { 
+width: window.innerWidth, 
+height: window.innerHeight, 
+}; 
+// Tomando el 'canvas' mediante el id 'myCanvas' del HTML para cambiar sus dimensiones 
+const canvas = document.getElementById('myCanvas'); 
+// Evento que se ejecutará al redimensionar 'resize' nuestra ventana 
+window.addEventListener('resize', () => {
+// Actualizando los valores del objeto 'sizes' con las medidas internas de la 
+ventana 
+sizes.width = window.innerWidth; 
+sizes.height = window.innerHeight; 
+// Actualización de los valores en la cámara como la relación-aspecto y la 
+//matriz de proyección. 
+camera.aspect = sizes.width / sizes.height; 
+camera.updateProjectionMatrix(); 
+
+// Aplicando al render el nuevo tamaño del 'viewport' 
+renderer.setSize(sizes.width, sizes.height);});
+
+    //Settings de la cámara
+    camera.position.set(0,90,-260);
+
+    // Añadiendo los OrbitControls
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    
+// 👌 GridHelper
+
+ var gridHelper = new THREE.GridHelper (200,200);
+ //scene.add(gridHelper);
+//
+ var axesHelper = new THREE.AxesHelper(50);
+ //scene.add(axesHelper);
+ 
+
+// Espacio para colocar los objetos
+ //SOMBRA 
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFShadowMap; 
+
+    var light2= new THREE.DirectionalLight(0xffffff,.5);
+    light2.position.set(0,200,0);
+    light2.target.position.set(0,0,0);
+
+    light2.castShadow=true;
+    light2.shadow.bias=0.01;
+    light2.shadow.mapSize.width=1024;
+    light2.shadow.mapSize.height=1024;
+
+    light2.shadow.camera.top= 25;
+    light2.shadow.camera.bottom= -40;
+    light2.shadow.camera.left= -40;
+    light2.shadow.camera.right= 50;
+    light2.shadow.camera.visible=true;
+     
+    scene.add(light2);
+
+///  💫💢🐭🐭 LUCES
+
+ // Luces
+
+ //LUZ AMBIENTAL
+var light11 = new THREE.AmbientLight(0xffffff,.4);
+scene.add(light11);
+light11.position.set(0,150,0);
+var lightA = new THREE.DirectionalLight(0xffffff,.5);
+scene.add(lightA);
+//lightA.position.set(0,150,0);
+
+
+
+//OBJETOS  ✏️✏️✏️✏️  🪶
+
+//PISO
+var geometryPiso = new THREE.PlaneGeometry(400, 400);
+var texturePiso = new THREE.TextureLoader().load('./assets/piso.png');
+texturePiso.wrapS = THREE.RepeatWrapping;
+texturePiso.wrapT = THREE.RepeatWrapping;
+texturePiso.repeat.set(4,4);
+var materialPiso = new THREE.MeshBasicMaterial({
+    map: texturePiso,
+    color: 0xffffff,
+    side: THREE.DoubleSide
+});
+var piso = new THREE.Mesh(geometryPiso, materialPiso);
+piso.position.set(0,1,0);
+piso.rotation.set(-Math.PI/2,0,0);
+scene.add(piso);
+ 
+
+// PARED DE FONDO
+var geometryPared = new THREE.PlaneGeometry(400, 200);
+var texturePared = new THREE.TextureLoader().load('./assets/tapiz2.jpg');
+var materialHabitacion = new THREE.MeshBasicMaterial({
+    map: texturePared
+});
+var meshParedFondo = new THREE.Mesh(geometryPared, materialHabitacion);
+meshParedFondo.position.set(0, 100, 200);
+meshParedFondo.rotation.set(0, Math.PI, 0); 
+meshParedFondo.receiveShadow = true;
+scene.add(meshParedFondo);
+
+// PARED DE ENFRENTE 
+var geometryPared = new THREE.PlaneGeometry(400, 200); 
+var texturePared = new THREE.TextureLoader().load('./assets/tapiz2.jpg');
+var materialHabitacion = new THREE.MeshBasicMaterial({
+    map: texturePared
+});
+var meshParedEnfrente = new THREE.Mesh(geometryPared, materialHabitacion);
+meshParedEnfrente.position.set(0, 100, -200);
+meshParedEnfrente.receiveShadow = true;
+scene.add(meshParedEnfrente);
+
+// PARED IZQUIERDA
+var geometryPared = new THREE.PlaneGeometry(400, 200);
+var texturePared = new THREE.TextureLoader().load('./assets/tapiz2.jpg');
+var materialHabitacion = new THREE.MeshBasicMaterial({
+    map: texturePared
+});
+var meshParedIzq = new THREE.Mesh(geometryPared, materialHabitacion);
+meshParedIzq.position.set(-200, 100, 0);
+meshParedIzq.rotation.set(0, Math.PI / 2, 0); 
+meshParedIzq.receiveShadow = true;
+scene.add(meshParedIzq);
+
+// PARED DERECHA
+var geometryPared = new THREE.PlaneGeometry(400, 200); 
+var texturePared = new THREE.TextureLoader().load('./assets/tapiz2.jpg');
+var materialHabitacion = new THREE.MeshBasicMaterial({
+    map: texturePared
+});
+var meshParedDer = new THREE.Mesh(geometryPared, materialHabitacion);
+meshParedDer.position.set(200, 100, 0);
+meshParedDer.rotation.set(0, -Math.PI / 2, 0); 
+meshParedDer.receiveShadow = true;
+scene.add(meshParedDer);
+
+//  TECHO
+var geometryTecho = new THREE.PlaneGeometry(400, 400);
+var materialTecho = new THREE.MeshBasicMaterial({
+    color: 0xffffff
+});
+var meshTecho = new THREE.Mesh(geometryTecho, materialTecho);
+meshTecho.position.set(0, 200, 0);
+meshTecho.rotation.set(Math.PI / 2, 0, 0); 
+meshTecho.receiveShadow = true;
+scene.add(meshTecho);
+
+
+//esfera
+    const esfera=ESC01({x:0,y:5,z:0});
+    scene.add(esfera);
+    esfera.scale.set(15,15,15);
+    esfera.rotation.set(0,-Math.PI,0);
+
+//pinos
+    const pinos=ESC02({x:0,y:50,z:0});
+    scene.add(pinos);
+    pinos.scale.set(8,8,8);
+   pinos.rotation.set(0,-Math.PI,0);
+
+//cabaña
+    const cabaña=ESC03({x:0,y:50,z:-15});
+    scene.add(cabaña);
+    cabaña.scale.set(5,5,5);
+    cabaña.rotation.set(0,-Math.PI,0);
+
+//moño
+    const moño=ESC04({x:0,y:58,z:-15});
+    scene.add(moño);
+    moño.scale.set(5,5,5);
+    moño.rotation.set(0,-Math.PI,0);
+
+//bastondere
+    const bastonder=ESC05({x:12,y:50,z:-18});
+    scene.add(bastonder);
+    bastonder.scale.set(3,3,3);
+    bastonder.rotation.set(0,-Math.PI,0);
+
+//bastonizq
+    const bastonizq=ESC06({x:-12,y:50,z:-18});
+    scene.add(bastonizq);
+    bastonizq.scale.set(3,3,3);
+    bastonizq.rotation.set(0,-Math.PI,0);
+
+
+
+
+
+
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+    //🪄🪄 Animación - 
+
+
+
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    controls.update();
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>
